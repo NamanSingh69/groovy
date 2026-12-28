@@ -678,7 +678,8 @@ public class BinaryExpressionTransformer {
         }
 
         if (leftType.implementsInterface(ClassHelper.COMPARABLE_TYPE)
-                && rightType.implementsInterface(ClassHelper.COMPARABLE_TYPE)) {
+                && rightType.implementsInterface(ClassHelper.COMPARABLE_TYPE)
+                && !isComparedAcrossTypes(leftType, rightType)) {
             // GROOVY-5644, GROOVY-6137, GROOVY-7473, GROOVY-10394: null safety and one-time evaluation
             Expression left = transformRepeatedReference(staticCompilationTransformer.transform(leftExpression));
             Expression right = transformRepeatedReference(staticCompilationTransformer.transform(rightExpression));
@@ -706,6 +707,19 @@ public class BinaryExpressionTransformer {
         }
 
         return null;
+    }
+
+    /**
+     * Tells if a number, character or string is compared with a value of another type.
+     * These compare by value, as in {@code 1 <=> 1.5}, but {@link Comparable#compareTo}
+     * accepts its own type only.
+     */
+    private static boolean isComparedAcrossTypes(final ClassNode leftType, final ClassNode rightType) {
+        return !leftType.equals(rightType)
+            && (leftType.isDerivedFrom(ClassHelper.Number_TYPE)
+                || leftType.equals(ClassHelper.Character_TYPE)
+                || leftType.equals(ClassHelper.STRING_TYPE)
+                || leftType.equals(ClassHelper.GSTRING_TYPE));
     }
 
     /** GEP-20: detect a rest binder ({@code *t}) or map-style binder ({@code key: x}) on the LHS. */
