@@ -361,6 +361,39 @@ final class BugsStaticCompileTest extends BugsSTCTest implements StaticCompilati
     }
 
     @Test
+    void testIncAndDecOfPrimitiveByteShortAndChar() {
+        assertScript '''
+            byte b = 127
+            assert b++ == 127
+            assert b == -128
+            int i = b
+            assert i == -128
+            assert --b == 127
+            assert ++b == -128
+            i = b--
+            assert i == -128
+            assert b == 127
+
+            short s = 32767
+            s++
+            i = s
+            assert i == -32768
+            i = --s
+            assert i == 32767
+
+            char c = 65535
+            c++
+            assert c == 0
+            c--
+            assert c == 65535
+
+            byte[] array = [127]
+            assert ++array[0] == -128
+            assert array[0] == -128
+        '''
+    }
+
+    @Test
     void testPostfixIncInteger() {
         assertScript '''
             Integer x = 0
