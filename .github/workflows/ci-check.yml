@@ -1,5 +1,6 @@
 name: CI check
 on:
+  create:
   push:
     branches: [ 'ci/**' ]
 permissions:
